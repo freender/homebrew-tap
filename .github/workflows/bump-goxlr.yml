@@ -29,6 +29,8 @@ jobs:
         run: echo "version=$(scripts/bump-goxlr.sh)" >> "$GITHUB_OUTPUT"
       - name: Style and audit
         if: steps.bump.outputs.version != ''
+        env:
+          HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
         run: |
           brew tap freender/tap "$GITHUB_WORKSPACE"
           brew trust --tap freender/tap
