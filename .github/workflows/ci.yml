@@ -18,7 +18,9 @@ jobs:
         with:
           persist-credentials: false
       - name: Tap this checkout
-        run: brew tap freender/tap "$GITHUB_WORKSPACE"
+        run: |
+          brew tap freender/tap "$GITHUB_WORKSPACE"
+          brew trust --tap freender/tap
       - name: Style
         run: brew style --cask freender/tap/goxlr-utility
       - name: Audit
