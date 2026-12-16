@@ -1,0 +1,44 @@
+name: Bump goxlr-utility
+
+# Daily: point the cask at goxlr-utility's latest release and push straight to
+# main once brew style and audit pass. A push made with GITHUB_TOKEN does not
+# start other workflows, so the checks CI would run happen here first.
+# Installing it is still a person's job: the cask is a .pkg, which needs sudo.
+
+on:
+  schedule:
+    - cron: '0 9 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bump-goxlr
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Bump the cask
+        id: bump
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "version=$(scripts/bump-goxlr.sh)" >> "$GITHUB_OUTPUT"
+      - name: Style and audit
+        if: steps.bump.outputs.version != ''
+        run: |
+          brew tap freender/tap "$GITHUB_WORKSPACE"
+          brew style --cask freender/tap/goxlr-utility
+          brew audit --cask --online freender/tap/goxlr-utility
+      - name: Commit and push
+        if: steps.bump.outputs.version != ''
+        env:
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -am "goxlr-utility ${VERSION}"
+          git push

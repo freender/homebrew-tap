@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: brew style + audit
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Tap this checkout
+        run: brew tap freender/tap "$GITHUB_WORKSPACE"
+      - name: Style
+        run: brew style --cask freender/tap/goxlr-utility
+      - name: Audit
+        run: brew audit --cask --online freender/tap/goxlr-utility
+      - name: ShellCheck
+        run: shellcheck -S warning scripts/*.sh
