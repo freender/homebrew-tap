@@ -26,4 +26,6 @@ jobs:
       - name: Audit
         run: brew audit --cask --online freender/tap/goxlr-utility
       - name: ShellCheck
-        run: shellcheck -S warning scripts/*.sh
+        run: |
+          brew install shellcheck
+          shellcheck -S warning scripts/*.sh
