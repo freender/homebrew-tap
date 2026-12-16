@@ -8,6 +8,7 @@ cask "goxlr-utility" do
   homepage "https://github.com/GoXLR-on-Linux/goxlr-utility"
 
   depends_on arch: :arm64
+  depends_on :macos
 
   pkg "goxlr-utility-macos-#{version}-m1.pkg"
 
